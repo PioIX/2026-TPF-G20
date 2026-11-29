@@ -122,15 +122,7 @@ app.post("/login", handleLogin);   // AGREGADO: ruta que usa el page del login
 // De acá para abajo es tu código del chat, sin cambios
 
 const listaMensajes = []
-// Va a ser una LISTA DE OBJETOS. Cada objeto es 1 mensaje. Esto debería hacerce con una base de datos.
-// IDEALEMENTE TENDRÍAMOS UNA LISTA DE MENSAJES PARA CADA SALA DISTINTA
-// ESTO ES CÓDIGO HORRIBLE, NO RECREAR NUNCA
-// La lista de mensajes tiene objetos de la siguiente forma
-// { username: texto, mensaje: texto, room: texto, id: number }
 
-// AGREGADO: información de turnos de cada sala
-// Ejemplo: { "1": { jugadores: ["martin", "jose"], turno: 0 } }
-// turno es la posición en la lista del jugador al que le toca
 const salas = {}
 
 // AGREGADO: reglas del juego del impostor
