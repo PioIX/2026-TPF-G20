@@ -1,10 +1,11 @@
 # Presupuesto y Documento de Alcance
 
 ## Descripción del proyecto
+
 Nombre de la aplicación: Impostor
-Descripción: la aplicación consta de un juego de minimo 3 jugadores donde hay 1 impostor que tiene que intentar que no lo descubran y el resto que tienen que descubrir al impostor en el cual primero se tendrán que
-loguear ( en el caso de no tener una cuenta la tendrán que crear ).
-que aborda: Aborda el aburrimiento.
+
+Descripción: la aplicación consta de un juego de minimo 3 jugadores donde hay 1 impostor que tiene que intentar que no lo descubran y el resto que tienen que descubrir al impostor en el cual primero se tendrán que loguear ( en el caso de no tener una cuenta, la tendrán que crear ).
+Que aborda: el aburrimiento.
 Público objetivo: tenemos de público a todos, es un juego simple y facil de entender que puede juntar a toda una familia
 Objetivo general: los usuarios jugarán rondas, con luego una votacion hasta que descubran al impostor, en caso de que no se descubra el juego seguira hasta que queden 2 jugadores
 Principales funciones: los usuarios se podrán loguearse por primera vez o usar una cuenta
