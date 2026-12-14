@@ -13,6 +13,7 @@ CREATE TABLE usuarios (
     email varchar(1000),
     `password` varchar(1000),
     victorias int,
+    puntos int,
     esAdmin bool
 );
 

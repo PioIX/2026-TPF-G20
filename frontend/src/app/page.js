@@ -4,7 +4,7 @@ import React from 'react'
 
 import Mensaje from '@/components/Mensaje'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 
 import { useSocket } from '@/hooks/useSocket'
 
@@ -48,7 +48,8 @@ import styles from './page.module.css'
 function Home() {
 
   const { socket, isConnected } = useSocket();
-
+  const rolRef = useRef(null)
+  const nombreRef = useRef("")
   const [texto, setTexto] = useState("")
   const [textoRoom, setTextoRoom] = useState("")
   const [textoUsername, setTextoUsername] = useState("")
@@ -65,6 +66,8 @@ function Home() {
   const [yaVote, setYaVote] = useState(false)
   const [progresoVotos, setProgresoVotos] = useState({ votaron: 0, total: 0 })
   const [resultado, setResultado] = useState(null)              // { impostor, palabra, masVotado, ganador }
+  const [aviso, setAviso] = useState(null)
+  const [puntosTotales, setPuntosTotales] = useState(null)
 
   useEffect(
     () => {
@@ -90,7 +93,8 @@ function Home() {
       });
 
       // AGREGADO: llega mi rol (solo a mí). Empieza una partida nueva
-      socket.on("rol", (data) => {
+        socket.on("rol", (data) => {
+        rolRef.current = data
         setMiRol(data)
         setResultado(null)
         setYaVote(false)
@@ -109,16 +113,32 @@ function Home() {
       });
 
       // AGREGADO: terminó la partida
-      socket.on("resultado", (data) => {
+                        socket.on("resultado", (data) => {
+        const soyImpostor = rolRef.current?.rol === "impostor"
+        const gane = (data.ganador === "impostor" && soyImpostor) ||
+                     (data.ganador === "tripulantes" && rolRef.current !== null && !soyImpostor)
+        const miRolTexto = rolRef.current === null ? "Sin rol en esta partida" : (soyImpostor ? "IMPOSTOR" : "TRIPULANTE")
+
+        setAviso(
+          "Tu rol: " + miRolTexto +
+          "\n\nGanaron: " + data.ganador +
+          "\nEl impostor era: " + data.impostor +
+          "\nLa palabra era: " + data.palabra +
+          (gane ? "\n\n¡Ganaste! +5 puntos" : "\n\nNo ganaste esta partida")
+        )
+
+        rolRef.current = null
         setResultado(data)
         setFase("espera")
         setMiRol(null)
         setYaVote(false)
       });
-
-      // AGREGADO: errores del juego (poca gente, partida empezada, etc.)
-      socket.on("errorPartida", (data) => {
-        alert(data.mensaje)
+        socket.on("errorPartida", (data) => {
+        setAviso(data.mensaje)
+        fetch("http://localhost:4000/puntos/" + encodeURIComponent(nombreRef.current))
+          .then((r) => r.json())
+          .then((d) => setPuntosTotales(d.puntos ?? null))
+          .catch(() => setPuntosTotales(null))
       });
 
     },
@@ -127,6 +147,15 @@ function Home() {
 
   return (
     <div className={styles.fondo}>
+         {aviso && (
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000 }}>
+          <div style={{ background: "#15131f", border: "1px solid #dc2626", borderRadius: 12, padding: 24, maxWidth: 360, width: "90%", color: "#e5e7eb", textAlign: "center", whiteSpace: "pre-line" }}>
+            <p style={{ margin: "0 0 16px" }}>{aviso}</p>
+             {puntosTotales !== null && <p style={{ margin: "0 0 16px" }}>Puntos acumulados: <b>{puntosTotales}</b></p>}
+             <button className={styles.boton} onClick={() => { setAviso(null); setPuntosTotales(null) }}>¡Listo!</button>
+          </div>
+        </div>
+      )}
       <div className={styles.chat}>
 
         {/* ---------- Header: título y estado de conexión ---------- */}
@@ -145,7 +174,7 @@ function Home() {
             className={styles.input}
             type='text'
             placeholder='ingrese nombre'
-            onChange={ (e) => { setTextoUsername(e.target.value) } }
+            onChange={ (e) => { setTextoUsername(e.target.value); nombreRef.current = e.target.value } }
           ></input>
 
           <input

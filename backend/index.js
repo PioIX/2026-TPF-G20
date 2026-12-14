@@ -249,8 +249,27 @@ async function empezarPartida(room) {
 	io.to(room).emit("turno", { jugador: sala.jugadores[0] })
 }
 
+// AGREGADO: suma 5 puntos a cada ganador de la partida (se busca por nombre de usuario)
+async function sumarPuntos(jugadores, impostor, ganador) {
+	const ganadores = ganador === "impostor"
+		? [impostor]
+		: jugadores.filter(nombre => nombre !== impostor)
+
+	for (let i = 0; i < ganadores.length; i++) {
+		try {
+			await realizarQuery("UPDATE usuarios SET puntos = puntos + 5 WHERE nickname = ?", [ganadores[i]])
+		} catch (error) {
+			console.log("Error al sumar puntos:", error)
+		}
+	}
+}
+
+
+
+
+
 // AGREGADO: cuenta los votos, avisa el resultado y vuelve a la sala de espera
-function contarVotos(room) {
+async function contarVotos(room) {
 	const sala = salas[room]
 	if (!sala) return
 
@@ -275,6 +294,23 @@ function contarVotos(room) {
 			empate = true
 		}
 	}
+
+		await sumarPuntos(sala.jugadores.slice(), sala.impostor, ganador)
+
+		io.to(room).emit("resultado", {
+		impostor: sala.impostor,
+		palabra: sala.palabra,
+		masVotado: masVotado,
+		ganador: ganador
+	})
+
+	
+
+	volverASalaDeEspera(room)
+
+
+
+
 
 	// Si descubren al impostor ganan los normales. Si no (o hay empate) gana el impostor
 	let ganador = "impostor"
