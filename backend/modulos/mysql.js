@@ -6,7 +6,7 @@ const mySql = require("mysql2/promise");
 const SQL_CONFIGURATION_DATA =
 {
 
-    host: "186.19.136.253",              // en tu casa: "186.19.136.253" // en el pio:"10.1.5.205"
+    host: "10.1.5.205",              // en tu casa: "186.19.136.253" // en el pio:"10.1.5.205"
     user: "2026_5INF_G20",
     password: "9122018",
     database: "2026_5INF_G20",

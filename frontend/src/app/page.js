@@ -133,12 +133,22 @@ function Home() {
         setMiRol(null)
         setYaVote(false)
       });
-        socket.on("errorPartida", (data) => {
-        setAviso(data.mensaje)
+            socket.on("errorPartida", (data) => {
+                setAviso(
+          "Tu rol: " + miRolTexto +
+          "\n\nGanaron: " + data.ganador +
+          "\nEl impostor era: " + data.impostor +
+          "\nLa palabra era: " + data.palabra +
+          (gane ? "\n\n¡Ganaste! +5 puntos" : "\n\nNo ganaste esta partida")
+        )
+
         fetch("http://localhost:4000/puntos/" + encodeURIComponent(nombreRef.current))
           .then((r) => r.json())
-          .then((d) => setPuntosTotales(d.puntos ?? null))
-          .catch(() => setPuntosTotales(null))
+          .then((d) => setPuntosTotales(d.puntos ?? 0))
+          .catch(() => setPuntosTotales(0))
+
+        rolRef.current = null
+        setResultado(data)
       });
 
     },

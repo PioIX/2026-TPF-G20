@@ -270,66 +270,50 @@ async function sumarPuntos(jugadores, impostor, ganador) {
 
 // AGREGADO: cuenta los votos, avisa el resultado y vuelve a la sala de espera
 async function contarVotos(room) {
-	const sala = salas[room]
-	if (!sala) return
+	const sala = salas[room]                              // busca los datos de la sala
+	if (!sala) return                                     // si la sala no existe, no hace nada
 
-	let masVotado = ""
-	let maxVotos = 0
-	let empate = false
+	let masVotado = ""                                    // nombre del jugador con más votos
+	let maxVotos = 0                                      // cantidad de votos del que más tiene
+	let empate = false                                    // true si dos jugadores empatan en el máximo
 
 	// Para cada jugador cuento cuántos votos recibió
-	for (let i = 0; i < sala.jugadores.length; i++) {
-		const candidato = sala.jugadores[i]
-		let cantidad = 0
+	for (let i = 0; i < sala.jugadores.length; i++) {     // recorre a cada jugador de la sala
+		const candidato = sala.jugadores[i]               // el jugador que se está contando
+		let cantidad = 0                                  // votos que recibió hasta ahora
 
-		for (let j = 0; j < sala.votos.length; j++) {
-			if (sala.votos[j].votado === candidato) cantidad++
+		for (let j = 0; j < sala.votos.length; j++) {     // recorre todos los votos
+			if (sala.votos[j].votado === candidato) cantidad++   // suma uno si el voto es para este jugador
 		}
 
-		if (cantidad > maxVotos) {
-			maxVotos = cantidad
-			masVotado = candidato
-			empate = false
-		} else if (cantidad === maxVotos && cantidad > 0) {
-			empate = true
+		if (cantidad > maxVotos) {                        // si tiene más votos que el máximo anterior
+			maxVotos = cantidad                           // ese pasa a ser el nuevo máximo
+			masVotado = candidato                         // y es el más votado hasta ahora
+			empate = false                                // ya no hay empate con este máximo
+		} else if (cantidad === maxVotos && cantidad > 0) {  // si empata con el máximo
+			empate = true                                 // marca el empate
 		}
 	}
-
-		await sumarPuntos(sala.jugadores.slice(), sala.impostor, ganador)
-
-		io.to(room).emit("resultado", {
-		impostor: sala.impostor,
-		palabra: sala.palabra,
-		masVotado: masVotado,
-		ganador: ganador
-	})
-
-	
-
-	volverASalaDeEspera(room)
-
-
-
-
 
 	// Si descubren al impostor ganan los normales. Si no (o hay empate) gana el impostor
-	let ganador = "impostor"
-	if (!empate && masVotado === sala.impostor) {
-		ganador = "tripulantes"
+	let ganador = "impostor"                              // por defecto gana el impostor
+	if (!empate && masVotado === sala.impostor) {         // si no hubo empate y lo votaron a él
+		ganador = "tripulantes"                           // ganan los tripulantes
 	}
 
-	if (empate) masVotado = ""
+	if (empate) masVotado = ""                            // si hubo empate, no mostramos a nadie como el más votado
 
-	io.to(room).emit("resultado", {
-		impostor: sala.impostor,
-		palabra: sala.palabra,
-		masVotado: masVotado,
-		ganador: ganador
+	await sumarPuntos(sala.jugadores.slice(), sala.impostor, ganador)   // suma los puntos a los ganadores y espera a que termine
+
+	io.to(room).emit("resultado", {                       // avisa el resultado a toda la sala
+		impostor: sala.impostor,                          // quién era el impostor
+		palabra: sala.palabra,                            // cuál era la palabra secreta
+		masVotado: masVotado,                             // a quién votaron más (vacío si hubo empate)
+		ganador: ganador                                  // qué bando ganó
 	})
 
-	volverASalaDeEspera(room)
+	volverASalaDeEspera(room)                             // deja la sala lista para otra partida
 }
-
 // AGREGADO: corta la partida (por ejemplo si se va el impostor)
 function cancelarPartida(room) {
 	const sala = salas[room]
@@ -835,6 +819,24 @@ app.get("/admin/palabras", requiereAdmin, handleVerPalabras);
 app.post("/admin/palabras", requiereAdmin, handleAgregarPalabra);
 app.put("/admin/palabras", requiereAdmin, handleEditarPalabra);
 app.delete("/admin/palabras", requiereAdmin, handleEliminarPalabra);
+
+
+
+// AGREGADO: devuelve los puntos guardados de un usuario
+app.get("/puntos/:nickname", async function (req, res) {      // ruta GET; el nombre viene en la URL
+	try {                                                       // si algo falla, el catch lo atrapa
+		const filas = await realizarQuery("SELECT nickname, puntos FROM usuarios WHERE nickname = ?", [req.params.nickname])   // busca la cuenta con ese nombre
+		if (filas.length === 0) {                               // si no encontró ninguna fila
+			return res.status(404).send({ mensaje: "Ese usuario no existe" })   // responde 404 (no existe)
+		}
+		return res.send({ nickname: filas[0].nickname, puntos: filas[0].puntos })  // responde el nombre y sus puntos
+	} catch (error) {                                           // si la consulta falló
+		console.log("Error al pedir puntos:", error)            // lo muestra en la terminal
+		return res.status(500).send({ mensaje: "No se pudieron leer los puntos" })   // responde 500 (error del servidor)
+	}
+})
+
+
 
 // Cierra la sesión (la usa el botón "Cerrar sesión" del panel de administrador)
 app.post("/logout", (req, res) => {
