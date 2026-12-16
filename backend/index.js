@@ -574,6 +574,54 @@ async function handleRegister(req, res) {
 }
 app.post("/register", handleRegister);
 
+//-------------------------------------------------------- Cambio Password ----------------------------------------------------------------------------------------------------------------------------------------------------
+
+app.put("/cambiarPassword", async (req, res) => {
+	const email = req.body.email;
+	const passwordNueva = req.body.passwordNueva;
+
+	if (!email || !passwordNueva) {
+		return res.status(400).send({
+			cambioExitoso: false,
+			mensaje: "Faltan datos",
+		});
+	} else {
+		try {
+			const buscarUsuario = await realizarQuery(
+				`SELECT idUsuario, password FROM usuarios WHERE email = '${req.body.email}'`
+			);
+
+			if (buscarUsuario.length === 0) {
+				return res.status(404).send({
+					cambioExitoso: false,
+					mensaje: "No existe un usuario con ese correo",
+				});
+			} else if (buscarUsuario[0].password === passwordNueva) {
+				return res.status(400).send({
+					cambioExitoso: false,
+					mensaje: "La nueva contraseña no puede ser igual a la actual",
+				});
+			} else {
+				await realizarQuery(
+					`UPDATE usuarios SET password = '${req.body.passwordNueva}' WHERE email = '${req.body.email}'`
+				);
+
+				return res.send({
+					cambioExitoso: true,
+					mensaje: "Contraseña cambiada con éxito",
+				});
+			}
+		} catch (error) {
+			console.log("Error:", error);
+			return res.status(500).send({
+				cambioExitoso: false,
+				mensaje: "Hubo un error en el servidor",
+			});
+		}
+	}
+});
+
+
 //---------------------------Administrador----------------------------
 const TEMATICAS = ["futbolistas", "paises", "peliculas", "animales", "cantantes"];
 function requiereAdmin(req, res, next) {

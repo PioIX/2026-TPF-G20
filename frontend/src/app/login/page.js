@@ -76,6 +76,9 @@ function Login() {
         <p className={styles.subtitulo}>
           ¿No tenés cuenta? <Link href="/register" className={styles.link}>Registrate</Link>
         </p>
+        <p className={styles.subtitulo}>
+          ¿No recuerdas la contraseña? <Link href="/cambiarPassword" className={styles.link}>Cambiala</Link>
+        </p>
         
       </div>
     </div>
